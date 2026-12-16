@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>so101_ur5e_teleop</name>
+  <version>0.1.0</version>
+  <description>
+    Cartesian teleoperation of a UR5e follower from an SO-101 leader arm.
+    Contains the leader URDF and forward kinematics, the UR5e model and
+    retargeting, a Feetech servo driver node, a MoveIt Servo configuration,
+    and a Robotiq 2F-85 gripper bridge.
+  </description>
+  <maintainer email="tmshenouda-cyber@users.noreply.github.com">safwat</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>trajectory_msgs</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>robotiq_description</exec_depend>
+  <exec_depend>ros2_controllers</exec_depend>
+  <exec_depend>ur_controllers</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
+  <exec_depend>python3-matplotlib</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>control_msgs</exec_depend>
+  <exec_depend>controller_manager_msgs</exec_depend>
+
+  <exec_depend>moveit_servo</exec_depend>
+  <exec_depend>ur_robot_driver</exec_depend>
+  <exec_depend>ur_moveit_config</exec_depend>
+  <exec_depend>ur_description</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>topic_tools</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>joint_state_publisher_gui</exec_depend>
+  <!-- robotiq_gripper_bridge speaks Modbus RTU to the 2F-85 over the UR's
+       tool-communication PTY, so it needs pyserial in the same interpreter as
+       rclpy. No robotiq_driver: it has no Jazzy package. -->
+  <exec_depend>python3-serial</exec_depend>
+
+  <!-- The Feetech SDK (scservo_sdk) is a pip package, not a rosdep key. It is
+       installed via `pip install feetech-servo-sdk`, or as a dependency of
+       lerobot[feetech]. Declared here for documentation; rosdep will not
+       resolve it. -->
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

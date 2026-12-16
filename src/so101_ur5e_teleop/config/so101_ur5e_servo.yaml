@@ -1,0 +1,132 @@
+###############################################################################
+# UNUSED -- kept for reference only.
+#
+# The teleop pipeline no longer uses MoveIt Servo. teleop_bridge does its own
+# damped-least-squares IK and publishes joint velocities directly to
+# forward_velocity_controller. Nothing loads this file.
+#
+# It is retained because the notes below document real, hard-won facts about
+# Jazzy's Servo (notably that ur_moveit_config's ur_servo.yaml is stale) that
+# would be expensive to rediscover if Servo is ever revisited.
+###############################################################################
+
+###############################################################################
+# MoveIt Servo configuration for SO-101 -> UR5e teleoperation. ROS 2 Jazzy.
+#
+# IMPORTANT: this is written against the Jazzy moveit_servo parameter schema
+# (moveit_servo/config/servo_parameters.yaml), NOT against
+# ur_moveit_config/config/ur_servo.yaml. That UR file is stale: it still sets
+# system_latency_compensation, low_latency_mode, low_pass_filter_coeff,
+# planning_frame, ee_frame, robot_link_command_frame,
+# num_outgoing_halt_msgs_to_publish, collision_check_type,
+# collision_distance_safety_factor and min_allowable_collision_distance, none of
+# which exist in Jazzy's Servo. Copying it produces a node that either rejects
+# the parameters or silently ignores the tuning you thought you applied.
+#
+# Two consequences of the newer schema worth knowing:
+#
+#   * There is no planning_frame / robot_link_command_frame any more. The frame a
+#     twist is interpreted in comes from the TwistStamped header.frame_id. The
+#     bridge stamps base_link (config/IK.py PLANNING_FRAME), so keep those in sync.
+#
+#   * system_latency_compensation is replaced by max_expected_latency.
+#
+# These parameters must be loaded under a "moveit_servo" namespace -- the launch
+# file does this via {"moveit_servo": <this yaml>}.
+###############################################################################
+
+## Outgoing command properties
+publish_period: 0.004        # 250 Hz out; the bridge streams twists in at 100 Hz
+max_expected_latency: 0.05   # delay between command and robot executing it [s]
+
+## Incoming command properties
+# The bridge emits real m/s and rad/s derived from leader displacement, so
+# speed_units is correct. Do not switch to unitless without rescaling the bridge.
+command_in_type: "speed_units"
+scale:
+  # Only consulted when command_in_type == "unitless". Kept sane so that
+  # flipping to a joystick for a quick test does not produce wild motion.
+  linear: 0.6
+  rotational: 0.3
+  joint: 0.01
+
+# The UR driver's forward_position_controller takes a Float64MultiArray of
+# positions. Must match initial_joint_controller in the launch files.
+command_out_type: std_msgs/Float64MultiArray
+publish_joint_positions: true
+publish_joint_velocities: false
+publish_joint_accelerations: false
+
+## Smoothing
+use_smoothing: true
+# Butterworth is the low-configuration choice. UR's joint_limits.yaml does
+# define accelerations, so online_signal_smoothing::AccelerationLimitedPlugin or
+# RuckigFilterPlugin are viable alternatives if the motion feels too soft.
+smoothing_filter_plugin_name: "online_signal_smoothing::ButterworthFilterPlugin"
+
+## Planning scene
+# TRUE, deliberately, even though move_group is also running.
+#
+# The stock advice ("set false when another node owns the primary scene") only
+# works if that node actually publishes a monitored planning scene. ur_moveit
+# does not do so by default, and with false Servo never receives robot state:
+# it logs "Waiting to receive robot state update" once a second forever, accepts
+# twist commands without complaint, and publishes nothing. The arm simply never
+# moves, with no error to explain why.
+#
+# True makes Servo build its own scene monitor from /joint_states and TF, which
+# is what moveit_servo's own demo configs do. If you later enable
+# publish_planning_scene on move_group, this can be revisited.
+is_primary_planning_scene_monitor: true
+check_octomap_collisions: false
+
+## MoveIt properties
+move_group_name: ur_manipulator
+
+# Twists are expressed in base_link, not the tool frame, so angular velocity
+# must NOT be reinterpreted about the EE. Setting this true would add a spurious
+# linear component from the lever between base_link and tool0.
+apply_twist_commands_about_ee_frame: false
+
+## Singularities and joint limits
+# Reverted to UR's shipped values (100/200) after field testing.
+#
+# I originally set 30/100, reasoning that full 6-DOF pose tracking removes the
+# redundancy that used to absorb near-singular configurations. That reasoning is
+# sound but the numbers were too tight in practice: on the real arm Servo spent
+# most of the workspace in the "decelerating" band, so the follower crawled and
+# lagged far behind the leader. 100/200 are the vendor-tested values, and Servo
+# still hard-stops well before anything dangerous.
+#
+# If you want earlier protection, lower these gradually and watch for the
+# follower feeling sluggish again -- that is the signal you have gone too far.
+lower_singularity_threshold: 100.0
+hard_stop_singularity_threshold: 200.0
+leaving_singularity_threshold_multiplier: 2.0
+
+# A single entry applies the margin to every joint. Wider than the UR default of
+# 0.1: a human-driven leader will push the follower into a limit and hold it
+# there, and a bigger margin makes that a soft slowdown rather than a hard halt.
+joint_limit_margins: [0.15]
+
+## Stopping behaviour
+# The bridge streams at 100 Hz and has its own 0.2 s leader watchdog. This is the
+# second line of defence for the bridge itself dying mid-motion.
+incoming_command_timeout: 0.1
+halt_all_joints_in_cartesian_mode: true
+halt_all_joints_in_joint_mode: true
+
+## Topics
+cartesian_command_in_topic: ~/delta_twist_cmds
+joint_command_in_topic: ~/delta_joint_cmds
+pose_command_in_topic: ~/pose_target_cmds
+joint_topic: /joint_states
+status_topic: ~/status
+command_out_topic: /forward_position_controller/commands
+
+## Collision checking
+check_collisions: true
+collision_check_rate: 10.0   # teleop explores novel configurations far more
+                             # often than scripted motion does
+self_collision_proximity_threshold: 0.015
+scene_collision_proximity_threshold: 0.03

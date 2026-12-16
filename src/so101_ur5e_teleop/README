@@ -1,0 +1,28 @@
+1st:
+
+GTK_PATH= ros2 launch so101_ur5e_teleop teleop.launch.py use_gripper:=true
+ros2 launch so101_ur5e_teleop teleop.launch.py use_gripper:=true enable_orientation:=true
+
+
+2nd:
+
+ros2 run so101_ur5e_teleop so101_leader_publisher
+
+
+3rd:
+
+ros2 launch so101_ur5e_teleop so101_twin.launch.py
+
+4th:
+
+ros2 service call /robotiq_gripper_bridge/activate std_srvs/srv/Trigger
+
+
+teleop.launch.py	The whole thing: UR driver + leader + bridge + RViz	real UR5e
+sim.launch.py		Same, but mock UR5e					nothing
+leader_only.launch.py	SO-101 only, driven by the servos, in RViz		leader plugged in
+view_leader.launch.py	SO-101 only, driven by sliders	nothing
+so101_twin.launch.py	Adds the SO-101 to an already-running UR5e session	something else already up
+
+
+

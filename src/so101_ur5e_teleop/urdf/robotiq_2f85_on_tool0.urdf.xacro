@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<!--
+  Robotiq 2F-85 alone, rooted at tool0, for display beside the UR5e.
+
+  This is NOT part of the UR's robot_description. It is published by its own
+  robot_state_publisher on /gripper/robot_description, and because its root link
+  is tool0 (which already exists in the UR driver's TF tree) the two trees join
+  without a static transform or a frame prefix. Robotiq's link names do not
+  collide with the UR's, so no prefix is needed either.
+
+  Why not add it to the UR description proper: nothing in the control path reads
+  robot_description. The teleop bridge computes FK and the Jacobian from its own
+  DH table in config/IK.py, MoveIt is off by default, and collision checking
+  left with Servo. Putting the gripper in the driver's description would mean a
+  replacement top-level xacro and a replacement rsp launch, for a model only
+  RViz consumes. Revisit if MoveIt planning or collision checking is added.
+
+  include_ros2_control is FALSE deliberately. It defaults to true, and leaving it
+  would have the controller manager try to load a Robotiq hardware interface from
+  robotiq_driver, which has no Jazzy package and is not installed. That failure
+  takes down the whole UR driver, not just the gripper. This package drives the
+  gripper over Modbus from robotiq_gripper_bridge instead, so no ros2_control
+  block is wanted.
+
+  The driven joint is robotiq_85_left_knuckle_joint; the other five knuckle and
+  fingertip joints mimic it, so publishing that one angle animates the gripper.
+
+  (No double hyphens in this comment: XML forbids them inside comments, and
+  xacro reports it only as "not well-formed", pointing at the line rather than
+  the reason.)
+-->
+<robot xmlns:xacro="http://ros.org/wiki/xacro" name="robotiq_2f85_on_tool0">
+
+  <xacro:include filename="$(find robotiq_description)/urdf/ur_to_robotiq_adapter.urdf.xacro"/>
+  <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
+
+  <!-- Root. Declared bare so this description stands alone; the UR driver
+       publishes the transform that positions it. -->
+  <link name="tool0"/>
+
+  <!-- Coupler: tool0 to ur_to_robotiq_link to gripper_mount_link (+11 mm). -->
+  <xacro:ur_to_robotiq prefix="" connected_to="tool0" rotation="0.0"/>
+
+  <xacro:robotiq_gripper
+      name="RobotiqGripperHardwareInterface"
+      prefix=""
+      parent="gripper_mount_link"
+      include_ros2_control="false">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:robotiq_gripper>
+
+</robot>
