@@ -56,6 +56,9 @@ ros2 service call /so101_ur5e_teleop_bridge/retare std_srvs/srv/Trigger
 Without a leader, add `use_leader_hardware:=false` to the mock launch and run
 `ros2 run so101_ur5e_teleop fake_leader`.
 
+## Figures
+The result figures from the paper are in [`figures/`](figures/).
+
 ## Reproducing the figures and statistics from the recorded data
 These need the recorded `data*` folders in `experiments/`; they are not stored in git.
 ```bash
