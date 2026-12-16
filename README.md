@@ -3,8 +3,6 @@
 Code for the paper: teleoperation of a UR5e from an SO-101
 leader arm, and the experiments reported in the paper.
 
-Recorded data: **[DATA DOI]**
-
 ## Scope
 End-effector **position** only; orientation is not retargeted. Code for the
 Robotiq 2F-85 gripper is included but **was not evaluated** in the paper.
@@ -49,7 +47,7 @@ ros2 launch so101_ur5e_teleop teleop.launch.py robot_ip:=<robot-ip>  # real UR5e
 ```
 
 ## Reproducing the figures and statistics from the recorded data
-Unpack the data archive so the `data*` folders sit in `experiments/`.
+These need the recorded `data*` folders in `experiments/`; they are not stored in git.
 ```bash
 cd ~/teleop_ws/experiments
 python3 analyze_e1.py          # Study 1 benchmark, Tables 2 and 3
