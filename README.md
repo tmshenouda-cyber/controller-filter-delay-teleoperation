@@ -38,13 +38,23 @@ serial port, then log out and in.
 ## Hardware setup
 Calibrate **your** leader before using it; servo zero offsets and signs differ
 between arms (`ros2 run so101_ur5e_teleop leader_calibrate`, then edit
-`so101_leader_publisher.py`). Pass `port:=/dev/serial/by-id/...` to the launch
+`so101_leader_publisher.py`). Pass `leader_port:=/dev/serial/by-id/...` to the launch
 files; the default is `/dev/ttyACM0`.
 
 ```bash
 ros2 launch so101_ur5e_teleop sim.launch.py                          # mock UR5e
 ros2 launch so101_ur5e_teleop teleop.launch.py robot_ip:=<robot-ip>  # real UR5e
 ```
+Add `use_gripper:=false` on the real robot if there is no 2F-85.
+
+The mock UR5e starts fully extended (singular), so the bridge will not move it
+until you run, in a second terminal:
+```bash
+ros2 run so101_ur5e_teleop goto_start
+ros2 service call /so101_ur5e_teleop_bridge/retare std_srvs/srv/Trigger
+```
+Without a leader, add `use_leader_hardware:=false` to the mock launch and run
+`ros2 run so101_ur5e_teleop fake_leader`.
 
 ## Reproducing the figures and statistics from the recorded data
 These need the recorded `data*` folders in `experiments/`; they are not stored in git.
