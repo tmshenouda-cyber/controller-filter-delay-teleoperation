@@ -60,7 +60,10 @@ Without a leader, add `use_leader_hardware:=false` to the mock launch and run
 The result figures from the paper are in [`figures/`](figures/).
 
 ## Reproducing the figures and statistics from the recorded data
-These need the recorded `data*` folders in `experiments/`; they are not stored in git.
+The recorded data (about 700 MB) is attached to the
+[v1.0-revision release](https://github.com/tmshenouda-cyber/controller-filter-delay-teleoperation/releases/tag/v1.0-revision).
+Download it into the repository root and extract it, which fills `experiments/`:
+`tar -xzf so101-ur5e-teleop-data.tar.gz`
 ```bash
 cd ~/teleop_ws/experiments
 python3 analyze_e1.py          # Study 1 benchmark, Tables 2 and 3
